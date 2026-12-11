@@ -1,0 +1,6 @@
+{
+  "name": "Marisel Football",
+  "description": "Marisel Football: Build your dream club, sign star players, climb four divisions, and compete in real-time 1v1 online multiplayer matches with cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

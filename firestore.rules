@@ -1,0 +1,291 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserClubProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 24 &&
+             data.clubCode is string && data.clubCode.size() >= 2 && data.clubCode.size() <= 3 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+             data.division is int && data.division >= 1 && data.division <= 4 &&
+             data.seasonNumber is int && data.seasonNumber >= 1 && data.seasonNumber <= 9999 &&
+             data.matchday is int && data.matchday >= 1 && data.matchday <= 7 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 9999 &&
+             data.careerGoals is int && data.careerGoals >= 0 && data.careerGoals <= 1000000 &&
+             data.mpWins is int && data.mpWins >= 0 && data.mpWins <= 1000000 &&
+             data.formation in ['4-3-3', '4-4-2', '3-5-2', '4-2-3-1'] &&
+             data.teamOvr is int && data.teamOvr >= 40 && data.teamOvr <= 99 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudPlayer(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.playerId is int && data.playerId >= 1 && data.playerId <= 1000 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 32 &&
+             data.position in ['GK', 'DEF', 'MID', 'FWD'] &&
+             data.ovr is int && data.ovr >= 40 && data.ovr <= 99 &&
+             data.isStarter is bool &&
+             data.slotIndex is int && data.slotIndex >= -1 && data.slotIndex <= 10 &&
+             data.goalsScored is int && data.goalsScored >= 0 && data.goalsScored <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClubRanking(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 24 &&
+             data.clubCode is string && data.clubCode.size() >= 2 && data.clubCode.size() <= 3 &&
+             data.division is int && data.division >= 1 && data.division <= 4 &&
+             data.teamOvr is int && data.teamOvr >= 40 && data.teamOvr <= 99 &&
+             data.trophies is int && data.trophies >= 0 && data.trophies <= 9999 &&
+             data.mpWins is int && data.mpWins >= 0 && data.mpWins <= 1000000 &&
+             data.careerGoals is int && data.careerGoals >= 0 && data.careerGoals <= 1000000 &&
+             data.isPublic is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMatchRoom(data) {
+      return data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 8 &&
+             data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+             data.hostClubName is string && data.hostClubName.size() >= 2 && data.hostClubName.size() <= 24 &&
+             data.hostClubCode is string && data.hostClubCode.size() >= 2 && data.hostClubCode.size() <= 3 &&
+             data.hostTeamOvr is int && data.hostTeamOvr >= 40 && data.hostTeamOvr <= 99 &&
+             data.hostScore is int && data.hostScore >= 0 && data.hostScore <= 50 &&
+             (!('guestUid' in data) || (data.guestUid is string && data.guestUid.size() >= 1 && data.guestUid.size() <= 128)) &&
+             (!('guestClubName' in data) || (data.guestClubName is string && data.guestClubName.size() >= 2 && data.guestClubName.size() <= 24)) &&
+             (!('guestClubCode' in data) || (data.guestClubCode is string && data.guestClubCode.size() >= 2 && data.guestClubCode.size() <= 3)) &&
+             (!('guestTeamOvr' in data) || (data.guestTeamOvr is int && data.guestTeamOvr >= 40 && data.guestTeamOvr <= 99)) &&
+             data.guestScore is int && data.guestScore >= 0 && data.guestScore <= 50 &&
+             data.status in ['WAITING', 'PLAYING', 'FINISHED'] &&
+             data.participantUids is list && data.participantUids.size() >= 1 && data.participantUids.size() <= 2 &&
+             (data.participantUids[0] is string) &&
+             data.ballX is number && data.ballX >= 0.0 && data.ballX <= 1.0 &&
+             data.ballY is number && data.ballY >= 0.0 && data.ballY <= 1.0 &&
+             data.hostPlayerX is number && data.hostPlayerX >= 0.0 && data.hostPlayerX <= 1.0 &&
+             data.hostPlayerY is number && data.hostPlayerY >= 0.0 && data.hostPlayerY <= 1.0 &&
+             data.guestPlayerX is number && data.guestPlayerX >= 0.0 && data.guestPlayerX <= 1.0 &&
+             data.guestPlayerY is number && data.guestPlayerY >= 0.0 && data.guestPlayerY <= 1.0 &&
+             (!('guestJoyX' in data) || (data.guestJoyX is number && data.guestJoyX >= -1.0 && data.guestJoyX <= 1.0)) &&
+             (!('guestJoyY' in data) || (data.guestJoyY is number && data.guestJoyY >= -1.0 && data.guestJoyY <= 1.0)) &&
+             (!('guestActionTick' in data) || (data.guestActionTick is int && data.guestActionTick >= 0)) &&
+             (!('guestActionType' in data) || data.guestActionType in ['NONE', 'PASS', 'LOB', 'SHOOT', 'TACKLE', 'SWITCH']) &&
+             data.matchMinute is int && data.matchMinute >= 0 && data.matchMinute <= 120 &&
+             data.lastEvent is string && data.lastEvent.size() <= 140 &&
+             (!('winnerUid' in data) || (data.winnerUid is string && data.winnerUid.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'clubName', 'clubCode', 'coins', 'division',
+                         'seasonNumber', 'matchday', 'trophies', 'careerGoals',
+                         'mpWins', 'formation', 'teamOvr', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'clubName', 'clubCode', 'coins', 'division',
+                         'seasonNumber', 'matchday', 'trophies', 'careerGoals',
+                         'mpWins', 'formation', 'teamOvr', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserClubProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserClubProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'clubName', 'clubCode', 'coins', 'division', 'seasonNumber',
+                         'matchday', 'trophies', 'careerGoals', 'mpWins', 'formation',
+                         'teamOvr', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /players/{playerId} {
+        allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(playerId) &&
+                         request.auth.uid == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'playerId', 'name', 'position', 'ovr',
+                           'isStarter', 'slotIndex', 'goalsScored', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'playerId', 'name', 'position', 'ovr',
+                           'isStarter', 'slotIndex', 'goalsScored', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCloudPlayer(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(playerId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().playerId == existing().playerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCloudPlayer(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'position', 'ovr', 'isStarter', 'slotIndex', 'goalsScored', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(playerId) && request.auth.uid == userId;
+      }
+    }
+
+    match /club_rankings/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'clubName', 'clubCode', 'division', 'teamOvr',
+                         'trophies', 'mpWins', 'careerGoals', 'isPublic', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'clubName', 'clubCode', 'division', 'teamOvr',
+                         'trophies', 'mpWins', 'careerGoals', 'isPublic', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidClubRanking(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidClubRanking(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'clubName', 'clubCode', 'division', 'teamOvr', 'trophies',
+                         'mpWins', 'careerGoals', 'isPublic', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /match_rooms/{roomId} {
+      allow get: if isSignedIn() &&
+                    isValidId(roomId) &&
+                    (existing().status == 'WAITING' || request.auth.uid in existing().participantUids);
+
+      allow list: if isSignedIn() &&
+                     (resource.data.status == 'WAITING' || request.auth.uid in resource.data.participantUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().status == 'WAITING' &&
+                       incoming().hostScore == 0 &&
+                       incoming().guestScore == 0 &&
+                       incoming().participantUids.size() == 1 &&
+                       incoming().participantUids[0] == request.auth.uid &&
+                       !('guestUid' in incoming()) &&
+                       incoming().keys().hasAll([
+                         'roomCode', 'hostUid', 'hostClubName', 'hostClubCode', 'hostTeamOvr',
+                         'hostScore', 'guestScore', 'status', 'participantUids',
+                         'ballX', 'ballY', 'hostPlayerX', 'hostPlayerY',
+                         'guestPlayerX', 'guestPlayerY', 'matchMinute', 'lastEvent',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'roomCode', 'hostUid', 'hostClubName', 'hostClubCode', 'hostTeamOvr',
+                         'hostScore', 'guestScore', 'status', 'participantUids',
+                         'ballX', 'ballY', 'hostPlayerX', 'hostPlayerY',
+                         'guestPlayerX', 'guestPlayerY', 'matchMinute', 'lastEvent',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMatchRoom(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       existing().status != 'FINISHED' &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().roomCode == existing().roomCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidMatchRoom(incoming()) && (
+                         // Action 1: Guest joins WAITING room
+                         (
+                           existing().status == 'WAITING' &&
+                           !('guestUid' in existing()) &&
+                           request.auth.uid != existing().hostUid &&
+                           incoming().guestUid == request.auth.uid &&
+                           incoming().status == 'PLAYING' &&
+                           incoming().participantUids.size() == 2 &&
+                           existing().hostUid in incoming().participantUids &&
+                           request.auth.uid in incoming().participantUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'guestUid', 'guestClubName', 'guestClubCode', 'guestTeamOvr',
+                             'participantUids', 'status', 'lastEvent', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Host syncs authoritative match state
+                         (
+                           request.auth.uid == existing().hostUid &&
+                           existing().status == 'PLAYING' &&
+                           incoming().participantUids == existing().participantUids &&
+                           (!('guestUid' in existing()) || incoming().guestUid == existing().guestUid) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'hostScore', 'guestScore', 'ballX', 'ballY',
+                             'hostPlayerX', 'hostPlayerY', 'guestPlayerX', 'guestPlayerY',
+                             'matchMinute', 'lastEvent', 'status', 'winnerUid', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 3: Guest sends live movement & action inputs
+                         (
+                           existing().status == 'PLAYING' &&
+                           'guestUid' in existing() &&
+                           request.auth.uid == existing().guestUid &&
+                           incoming().guestUid == existing().guestUid &&
+                           incoming().participantUids == existing().participantUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'guestPlayerX', 'guestPlayerY', 'guestJoyX', 'guestJoyY',
+                             'guestActionTick', 'guestActionType', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 4: Host cancels a waiting room or forfeits
+                         (
+                           request.auth.uid in existing().participantUids &&
+                           incoming().status == 'FINISHED' &&
+                           incoming().participantUids == existing().participantUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'winnerUid', 'lastEvent', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(roomId) &&
+                       existing().hostUid == request.auth.uid &&
+                       existing().status == 'WAITING';
+    }
+  }
+}

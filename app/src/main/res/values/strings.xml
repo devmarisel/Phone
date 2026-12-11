@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Marisel Football</string>
+    <string name="nav_club">Home</string>
+    <string name="nav_matches">Matches</string>
+    <string name="nav_squad">Squad</string>
+    <string name="nav_club_hq">Club HQ</string>
+    <string name="nav_transfers">Transfers</string>
+    <string name="nav_league">League</string>
+    <string name="nav_online">Online</string>
+    <string name="action_kick_off">KICK OFF</string>
+    <string name="action_train_player">Train (+1 OVR)</string>
+    <string name="action_sign_player">Sign Player</string>
+    <string name="action_sell_player">Release</string>
+    <string name="cd_stadium_banner">Floodlit stadium hero banner</string>
+    <string name="cd_club_crest">Club shield crest</string>
+    <string name="cd_pause_match">Pause match</string>
+    <string name="cd_edit_club">Edit club name</string>
+</resources>

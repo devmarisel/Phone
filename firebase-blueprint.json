@@ -1,0 +1,348 @@
+{
+  "entities": {
+    "UserClubProfile": {
+      "title": "UserClubProfile",
+      "description": "Authenticated user's Marisel Football club profile and cloud career stats.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "clubName": {
+          "type": "string",
+          "description": "User's club display name."
+        },
+        "clubCode": {
+          "type": "string",
+          "description": "3-letter club abbreviation."
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Club coins balance."
+        },
+        "division": {
+          "type": "integer",
+          "description": "Current career division (1 to 4)."
+        },
+        "seasonNumber": {
+          "type": "integer",
+          "description": "Current career season number."
+        },
+        "matchday": {
+          "type": "integer",
+          "description": "Current career matchday (1 to 7)."
+        },
+        "trophies": {
+          "type": "integer",
+          "description": "Total trophies won."
+        },
+        "careerGoals": {
+          "type": "integer",
+          "description": "Total career goals scored."
+        },
+        "mpWins": {
+          "type": "integer",
+          "description": "Total online multiplayer wins."
+        },
+        "formation": {
+          "type": "string",
+          "description": "Selected tactical formation."
+        },
+        "teamOvr": {
+          "type": "integer",
+          "description": "Starting XI average overall rating."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "clubName",
+        "clubCode",
+        "coins",
+        "division",
+        "seasonNumber",
+        "matchday",
+        "trophies",
+        "careerGoals",
+        "mpWins",
+        "formation",
+        "teamOvr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudPlayer": {
+      "title": "CloudPlayer",
+      "description": "Owned player synced to cloud squad backup.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "playerId": {
+          "type": "integer",
+          "description": "Player catalog ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Player name."
+        },
+        "position": {
+          "type": "string",
+          "enum": ["GK", "DEF", "MID", "FWD"],
+          "description": "Player position group."
+        },
+        "ovr": {
+          "type": "integer",
+          "description": "Current overall rating."
+        },
+        "isStarter": {
+          "type": "boolean",
+          "description": "Whether player is in Starting XI."
+        },
+        "slotIndex": {
+          "type": "integer",
+          "description": "Starter slot index (0-10) or -1 for bench."
+        },
+        "goalsScored": {
+          "type": "integer",
+          "description": "Career goals scored."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "playerId",
+        "name",
+        "position",
+        "ovr",
+        "isStarter",
+        "slotIndex",
+        "goalsScored",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClubRanking": {
+      "title": "ClubRanking",
+      "description": "Public non-PII club leaderboard entry for Marisel Football.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "clubName": {
+          "type": "string",
+          "description": "Club name."
+        },
+        "clubCode": {
+          "type": "string",
+          "description": "3-letter club code."
+        },
+        "division": {
+          "type": "integer",
+          "description": "Current division."
+        },
+        "teamOvr": {
+          "type": "integer",
+          "description": "Team overall rating."
+        },
+        "trophies": {
+          "type": "integer",
+          "description": "Trophies won."
+        },
+        "mpWins": {
+          "type": "integer",
+          "description": "Online multiplayer wins."
+        },
+        "careerGoals": {
+          "type": "integer",
+          "description": "Total goals scored."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Must be true for leaderboard visibility."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "clubName",
+        "clubCode",
+        "division",
+        "teamOvr",
+        "trophies",
+        "mpWins",
+        "careerGoals",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRoom": {
+      "title": "MatchRoom",
+      "description": "Real-time 1v1 online multiplayer match room.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "6-character join code."
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Host Firebase Auth UID."
+        },
+        "hostClubName": {
+          "type": "string"
+        },
+        "hostClubCode": {
+          "type": "string"
+        },
+        "hostTeamOvr": {
+          "type": "integer"
+        },
+        "hostScore": {
+          "type": "integer"
+        },
+        "guestUid": {
+          "type": "string"
+        },
+        "guestClubName": {
+          "type": "string"
+        },
+        "guestClubCode": {
+          "type": "string"
+        },
+        "guestTeamOvr": {
+          "type": "integer"
+        },
+        "guestScore": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING", "PLAYING", "FINISHED"]
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Array of participant UIDs (max 2)."
+        },
+        "ballX": {
+          "type": "number"
+        },
+        "ballY": {
+          "type": "number"
+        },
+        "hostPlayerX": {
+          "type": "number"
+        },
+        "hostPlayerY": {
+          "type": "number"
+        },
+        "guestPlayerX": {
+          "type": "number"
+        },
+        "guestPlayerY": {
+          "type": "number"
+        },
+        "guestJoyX": {
+          "type": "number"
+        },
+        "guestJoyY": {
+          "type": "number"
+        },
+        "guestActionTick": {
+          "type": "integer"
+        },
+        "guestActionType": {
+          "type": "string",
+          "enum": ["NONE", "PASS", "LOB", "SHOOT", "TACKLE", "SWITCH"]
+        },
+        "matchMinute": {
+          "type": "integer"
+        },
+        "lastEvent": {
+          "type": "string"
+        },
+        "winnerUid": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostUid",
+        "hostClubName",
+        "hostClubCode",
+        "hostTeamOvr",
+        "hostScore",
+        "guestScore",
+        "status",
+        "participantUids",
+        "ballX",
+        "ballY",
+        "hostPlayerX",
+        "hostPlayerY",
+        "guestPlayerX",
+        "guestPlayerY",
+        "matchMinute",
+        "lastEvent",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserClubProfile" },
+      "description": "User's private cloud club profile."
+    },
+    "/users/{userId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/CloudPlayer" },
+      "description": "User's owned squad players backed up in Firestore."
+    },
+    "/club_rankings/{userId}": {
+      "schema": { "$ref": "#/entities/ClubRanking" },
+      "description": "Public non-PII global club leaderboard."
+    },
+    "/match_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/MatchRoom" },
+      "description": "Real-time 1v1 online multiplayer match rooms."
+    }
+  }
+}
